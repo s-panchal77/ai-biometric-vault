@@ -1,27 +1,31 @@
-# Django Biometric Auth Service 🔒
+# 🔒 AI Biometric Vault - Django Face Auth Service
 
-A robust, lightweight Django-based face authentication project that supports webcam-based registration and secure login using real-time face matching.
+A robust, lightweight Django-based face authentication project that supports webcam-based registration and secure login using real-time face matching. Built with a standalone Dockerized architecture for seamless deployment.
 
 ## ✨ Features
-- **Zero Heavy Dependencies**: Uses standard OpenCV instead of heavy frameworks like TensorFlow or DeepFace.
-- **Real-Time Webcam UI**: Modern, dark-mode premium UI with live camera feed and interactive face-guides.
+- **Dockerized Architecture**: Fully isolated environment using Docker and Docker Compose. No local dependency conflicts.
+- **Zero Heavy Dependencies**: Uses standard OpenCV instead of heavy frameworks like TensorFlow or DeepFace, keeping the image size extremely lightweight (~40MB core).
+- **Real-Time Webcam UI**: Modern, dark-mode premium UI (Deep Slate aesthetic) with live camera feed and interactive face-guides.
 - **Dynamic Face Capture**: Automatically matches the user's camera resolution to prevent distorted captures.
-- **Face-Based Login Flow**: Compares captured faces against the database using optimized Histogram Correlation and Mean Squared Error metrics.
+- **Advanced Face-Based Login Flow**: Compares captured faces against the database using a custom multi-metric scoring engine (Histogram Correlation + Mean Squared Error).
 - **Responsive Design**: Works beautifully on both desktop and mobile web views.
 
 ## 🛠️ Tech Stack
-- **Backend**: Django 5.x / 6.x (Python 3.11+)
-- **Face Recognition**: `opencv-python` and `numpy` (Lightning fast, ~40MB total)
+- **Backend**: Django (Python 3.11+)
+- **Face Recognition**: `opencv-python` and `numpy`
+- **Infrastructure**: Docker, Docker Compose
 - **Database**: SQLite (Default)
-- **Frontend**: Vanilla HTML5, CSS3 (Glassmorphism UI), JavaScript (MediaDevices API)
+- **Frontend**: HTML5, CSS3 (Glassmorphism UI), JavaScript (MediaDevices API)
 
 ## 📁 Project Structure
 ```text
-face-recognition-authentication-main/
-  accounts/          # Core auth logic, views, models, and UI templates
-  facere/            # Django project settings and root URLs
-  media/user_faces/  # Runtime face file storage for registered users
-  manage.py          # Django execution script
+ai-biometric-vault/
+├── accounts/          # Core auth logic, views, models, and UI templates
+├── facere/            # Django project settings and root URLs
+├── media/             # Runtime face file storage for registered users (ignored in git)
+├── docker-compose.yml # Container orchestration configuration
+├── Dockerfile         # Docker image blueprint
+└── manage.py          # Django execution script
 ```
 
 ## 🚀 Execution & Setup Guide
