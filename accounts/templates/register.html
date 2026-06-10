@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Face Recognition Auth</title>
+    <meta name="description" content="Register your face for secure face recognition authentication">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface2: #232635;
+            --border: rgba(255,255,255,0.08);
+            --primary: #6c63ff;
+            --primary-hover: #7c74ff;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warn: #f59e0b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background-image: radial-gradient(ellipse at 20% 50%, rgba(108,99,255,0.12) 0%, transparent 60%),
+                              radial-gradient(ellipse at 80% 20%, rgba(34,193,195,0.08) 0%, transparent 50%);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px 36px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            animation: fadeUp 0.4s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary), #a78bfa);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+        }
+
+        /* Camera section */
+        .camera-wrap {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 4/3;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: scaleX(-1); /* mirror view feels natural */
+        }
+
+        /* Face guide overlay */
+        .face-guide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .face-oval {
+            width: 55%;
+            aspect-ratio: 3/4;
+            border: 2px dashed rgba(108,99,255,0.6);
+            border-radius: 50%;
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(108,99,255,0.4); }
+            50%       { border-color: rgba(108,99,255,0.9); }
+        }
+
+        .camera-status {
+            position: absolute;
+            top: 10px; left: 10px;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .camera-status.live { color: var(--success); }
+        .camera-status.live::before {
+            content: "● ";
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        canvas { display: none; }
+
+        .btn-capture {
+            width: 100%;
+            padding: 11px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .btn-capture:hover { background: rgba(108,99,255,0.15); border-color: var(--primary); }
+        .btn-capture.captured { border-color: var(--success); color: var(--success); }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--primary), #a78bfa);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(108,99,255,0.35); }
+        .btn-submit:active { transform: translateY(0); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        #message {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        #message.success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: var(--success); }
+        #message.error   { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.3);  color: var(--error);   }
+        #message.info    { background: rgba(148,163,184,0.1);border: 1px solid var(--border);        color: var(--text-muted); }
+
+        .divider {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .divider a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .divider a:hover { text-decoration: underline; }
+
+        .tip {
+            background: rgba(245,158,11,0.08);
+            border: 1px solid rgba(245,158,11,0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: var(--warn);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="logo">
+            <div class="logo-icon">🔐</div>
+            <div>
+                <h1>Create Account</h1>
+                <div class="subtitle">Register with your face</div>
+            </div>
+        </div>
+
+        <form id="register-form" autocomplete="off">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter a username" required autocomplete="off">
+            </div>
+
+            <label>Face Capture</label>
+            <div class="tip">💡 Position your face inside the oval guide. Make sure you have good lighting.</div>
+
+            <div class="camera-wrap">
+                <video id="video" autoplay playsinline muted></video>
+                <div class="face-guide"><div class="face-oval" id="faceOval"></div></div>
+                <div class="camera-status" id="cameraStatus">Starting camera…</div>
+            </div>
+
+            <canvas id="canvas"></canvas>
+
+            <button type="button" class="btn-capture" id="capture-button">
+                <span id="captureIcon">📷</span>
+                <span id="captureText">Capture Face</span>
+            </button>
+
+            <button type="submit" class="btn-submit" id="submit-btn">Register</button>
+        </form>
+
+        <div id="message"></div>
+
+        <div class="divider">
+            Already have an account? <a href="/login/">Login here</a>
+        </div>
+    </div>
+
+    <script>
+        const video       = document.getElementById('video');
+        const canvas      = document.getElementById('canvas');
+        const captureBtn  = document.getElementById('capture-button');
+        const captureIcon = document.getElementById('captureIcon');
+        const captureText = document.getElementById('captureText');
+        const form        = document.getElementById('register-form');
+        const msgDiv      = document.getElementById('message');
+        const submitBtn   = document.getElementById('submit-btn');
+        const statusEl    = document.getElementById('cameraStatus');
+
+        let capturedImage = null;
+        let stream        = null;
+
+        function showMsg(text, type = 'info') {
+            msgDiv.textContent = text;
+            msgDiv.className   = type;
+            msgDiv.style.display = 'block';
+        }
+
+        // Start camera
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+                });
+                video.srcObject = stream;
+                await video.play();
+                statusEl.textContent = 'LIVE';
+                statusEl.className = 'camera-status live';
+            } catch (err) {
+                statusEl.textContent = 'Camera error';
+                statusEl.className = 'camera-status';
+                showMsg('❌ Camera not accessible. Please allow camera access and refresh.', 'error');
+                console.error('Camera error:', err);
+            }
+        }
+
+        startCamera();
+
+        // Capture — canvas matches the actual video dimensions
+        captureBtn.addEventListener('click', () => {
+            if (!video.srcObject || !video.videoWidth) {
+                showMsg('Camera is not ready yet. Please wait.', 'info');
+                return;
+            }
+
+            // Match canvas exactly to video feed dimensions (BUG FIX: was hardcoded 300x200)
+            canvas.width  = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            const ctx = canvas.getContext('2d');
+            // Un-mirror for saved image (mirror scaleX(-1) is only cosmetic)
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            ctx.setTransform(1, 0, 0, 1, 0, 0); // reset transform
+
+            capturedImage = canvas.toDataURL('image/jpeg', 0.92);
+
+            captureBtn.classList.add('captured');
+            captureIcon.textContent = '✅';
+            captureText.textContent = 'Face captured! Click again to retake';
+            showMsg('Face captured successfully! Click Register to continue.', 'info');
+        });
+
+        // Submit
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+
+            if (!capturedImage) {
+                showMsg('Please capture your face before registering.', 'error');
+                return;
+            }
+
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                showMsg('Please enter a username.', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Registering…';
+            showMsg('Processing…', 'info');
+
+            try {
+                const fd = new FormData();
+                fd.append('username', username);
+                fd.append('face_image', capturedImage);
+
+                const res  = await fetch('/register/', { method: 'POST', body: fd });
+                const data = await res.json().catch(() => ({ status: 'error', message: `HTTP ${res.status}` }));
+
+                if (data.status === 'success') {
+                    showMsg('✅ ' + data.message, 'success');
+                    // Stop camera after successful registration
+                    if (stream) stream.getTracks().forEach(t => t.stop());
+                    setTimeout(() => { window.location.href = '/login/'; }, 2000);
+                } else {
+                    showMsg('❌ ' + (data.message || 'Registration failed.'), 'error');
+                }
+            } catch (err) {
+                showMsg('❌ Network error: ' + err.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Register';
+            }
+        };
+    </script>
+</body>
+</html>

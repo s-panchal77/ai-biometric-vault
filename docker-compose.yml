@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  biometric_vault_api:
+    build: .
+    container_name: biometric_vault_api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount the local codebase for hot-reloading in dev.
+      # (In production, you would remove this and rely on the COPY layer in Dockerfile)
+      - .:/app
+      # Ensure media files (uploaded faces) persist in a Docker volume
+      - vault_media_data:/app/media
+    environment:
+      - ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: always
+
+volumes:
+  vault_media_data:

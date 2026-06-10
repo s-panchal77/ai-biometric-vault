@@ -1,0 +1,24 @@
+# Python bytecode (Compiled files)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local Databases
+*.sqlite3
+
+# Virtual Environments
+venv/
+venv311/
+env_facerec/
+
+# Documentation and Extra Folders (IGNORE 'doc' folder)
+doc/
+
+# Uploaded/Runtime Media Data
+media/user_faces/
+media/tmp_faces/
+
+# Local Environment / IDE Configurations
+.env
+.vscode/
+.idea/

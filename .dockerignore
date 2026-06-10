@@ -1,0 +1,29 @@
+# Python virtual environments
+venv/
+venv*/
+env/
+.env
+
+# Python byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database
+db.sqlite3
+db.sqlite3-journal
+
+# Media / Uploads
+media/tmp_faces/
+media/user_faces/*
+!media/user_faces/.gitkeep
+
+# Git and OS files
+.git/
+.gitignore
+.DS_Store
+
+# Logs
+*.log
+runserver.err.log
+runserver.out.log
